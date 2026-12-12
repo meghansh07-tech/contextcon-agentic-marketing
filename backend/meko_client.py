@@ -22,8 +22,8 @@ Setup
 .env (all optional except the key):
     MEKO_API_KEY=...            # bearer token for the Meko MCP server (see note below)
     MEKO_MCP_URL=https://mcp.mekodata.ai/mcp
-    MEKO_BRAND_KIT_ID=d020b0c2-c65c-4407-a5a7-7341bc03bd19
-    MEKO_CUSTOMER_CRM_ID=0c2cada8-66c1-4bba-8268-4a74e34911ab
+    MEKO_BRAND_KIT_ID=<your brand_kit datapack id>        # required
+    MEKO_CUSTOMER_CRM_ID=<your customer_crm datapack id>  # required
     MEKO_AGENT_ID=claude_ai     # see note below
     MEKO_LOG_FILE=meko_calls.jsonl
 
@@ -64,8 +64,9 @@ except ImportError:  # pragma: no cover
 logger = logging.getLogger("meko")
 
 DEFAULT_MCP_URL = "https://mcp.mekodata.ai/mcp"
-DEFAULT_BRAND_KIT_ID = "d020b0c2-c65c-4407-a5a7-7341bc03bd19"
-DEFAULT_CUSTOMER_CRM_ID = "0c2cada8-66c1-4bba-8268-4a74e34911ab"
+# Datapack ids are deliberately NOT defaulted: set them in backend/.env.
+DEFAULT_BRAND_KIT_ID = ""
+DEFAULT_CUSTOMER_CRM_ID = ""
 DEFAULT_AGENT_ID = "claude_ai"
 
 
@@ -524,6 +525,8 @@ class MekoHub:
         agent = agent_id or os.getenv("MEKO_AGENT_ID", DEFAULT_AGENT_ID)
         brand_id = os.getenv("MEKO_BRAND_KIT_ID", DEFAULT_BRAND_KIT_ID)
         crm_id = os.getenv("MEKO_CUSTOMER_CRM_ID", DEFAULT_CUSTOMER_CRM_ID)
+        if not brand_id or not crm_id:
+            raise MekoError("Set MEKO_BRAND_KIT_ID and MEKO_CUSTOMER_CRM_ID in backend/.env (copy .env.example).")
         if brand_id == crm_id:
             raise ScopeError("brand_kit and customer_crm must be different datapacks")
         return cls(
